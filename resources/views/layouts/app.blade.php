@@ -25,7 +25,7 @@
     @endif
 
     @if (session('error'))
-        <p class="error">{{ session('error') }}</p>
+        <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
     @yield('content')
