@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Book;
+use App\Models\Borrowing;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class BorrowingController extends Controller
+{
+    public function index()
+    {
+        return 'Borrowing log coming on Day 5.';
+    }
+
+    public function create()
+    {
+        $books = Book::where('copies_available', '>', 0)
+            ->orderBy('title')
+            ->get();
+
+        return view('borrowings.create', compact('books'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'book_id' => 'required|exists:books,id',
+            'borrower_name' => 'required|string|max:255',
+            'borrower_id_number' => 'required|string|max:255',
+            'due_date' => 'required|date|after:today',
+        ]);
+
+        $book = Book::findOrFail($validated['book_id']);
+
+        if ($book->copies_available < 1) {
+            return back()
+                ->withInput()
+                ->withErrors(['book_id' => 'This book has no copies available.']);
+        }
+
+        DB::transaction(function () use ($validated, $book) {
+            Borrowing::create([
+                'book_id' => $book->id,
+                'borrower_name' => $validated['borrower_name'],
+                'borrower_id_number' => $validated['borrower_id_number'],
+                'borrowed_at' => today(),
+                'due_date' => $validated['due_date'],
+            ]);
+
+            $book->decrement('copies_available');
+        });
+
+        return redirect()->route('books.index')
+            ->with('success', 'Book borrowed successfully.');
+    }
+}
