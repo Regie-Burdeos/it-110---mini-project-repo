@@ -11,7 +11,11 @@ class BorrowingController extends Controller
 {
     public function index()
     {
-        return 'Borrowing log coming on Day 5.';
+        $borrowings = Borrowing::with('book')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('borrowings.index', compact('borrowings'));
     }
 
     public function create()
@@ -52,7 +56,23 @@ class BorrowingController extends Controller
             $book->decrement('copies_available');
         });
 
-        return redirect()->route('books.index')
+        return redirect()->route('borrowings.index')
             ->with('success', 'Book borrowed successfully.');
+    }
+
+    public function returnBook(Borrowing $borrowing)
+    {
+        if ($borrowing->returned_at) {
+            return redirect()->route('borrowings.index')
+                ->with('error', 'This book has already been returned.');
+        }
+
+        DB::transaction(function () use ($borrowing) {
+            $borrowing->update(['returned_at' => today()]);
+            $borrowing->book->increment('copies_available');
+        });
+
+        return redirect()->route('borrowings.index')
+            ->with('success', 'Book returned successfully.');
     }
 }

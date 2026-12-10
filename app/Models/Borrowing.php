@@ -25,4 +25,17 @@ class Borrowing extends Model
     {
         return $this->belongsTo(Book::class);
     }
+
+    public function getStatusAttribute(): string
+    {
+        if ($this->returned_at) {
+            return 'Returned';
+        }
+
+        if ($this->due_date->lt(today())) {
+            return 'Overdue';
+        }
+
+        return 'Borrowed';
+    }
 }
