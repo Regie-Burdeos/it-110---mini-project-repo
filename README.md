@@ -29,7 +29,8 @@ SCREENSHOTS:
 
 Books List
 
-![Book List](screenshots/book-list.jpg>)
+![Book List](screenshots/book-list.jpg)
+
 Add Book
 
 ![Add Book](screenshots/books-create.jpg)
