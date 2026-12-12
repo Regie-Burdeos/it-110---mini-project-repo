@@ -9,13 +9,24 @@ use Illuminate\Support\Facades\DB;
 
 class BorrowingController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $borrowings = Borrowing::with('book')
-            ->orderByDesc('id')
-            ->get();
+        $status = $request->query('status', 'all');
 
-        return view('borrowings.index', compact('borrowings'));
+        $query = Borrowing::with('book')->orderByDesc('id');
+
+        if ($status === 'borrowed') {
+            // Not returned and not yet past due
+            $query->whereNull('returned_at')->where('due_date', '>=', today());
+        } elseif ($status === 'overdue') {
+            $query->whereNull('returned_at')->where('due_date', '<', today());
+        } elseif ($status === 'returned') {
+            $query->whereNotNull('returned_at');
+        }
+
+        $borrowings = $query->get();
+
+        return view('borrowings.index', compact('borrowings', 'status'));
     }
 
     public function create()
