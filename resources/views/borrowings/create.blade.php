@@ -39,7 +39,6 @@
     <p>
         <label>Due Date</label><br>
         <input type="date" name="due_date" value="{{ old('due_date') }}"
-               min="{{ now()->addDay()->toDateString() }}">
         @error('due_date') <br><span class="error">{{ $message }}</span> @enderror
     </p>
 
